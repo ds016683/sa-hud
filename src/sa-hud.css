@@ -1177,7 +1177,7 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 .eco2-card .eb { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--node-hue); }
 .eco2-card .nm { font-family: var(--font-serif); font-size: 20px; line-height: 1.1; color: #fff; }
 .eco2-card .ds { font-size: 11.5px; line-height: 1.45; color: rgba(255,255,255,0.55); }
-.eco2-card .ct { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.16em; color: rgba(255,255,255,0.38); margin-top: 2px; }
+.eco2-card .ct { font-family: var(--font-sans); font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
 
 /* PLATFORM CHIPS */
 .eco2-chip {
@@ -1192,7 +1192,8 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 .eco2-chip.on { border-color: var(--sa-accent); box-shadow: 0 0 34px -10px var(--sa-accent); }
 .eco2-chip .nm { font-family: var(--font-sans); font-size: 13px; font-weight: 600; line-height: 1.15; color: #fff; display: flex; align-items: center; gap: 6px; }
 .eco2-chip .nm .dia { color: var(--sa-accent); font-size: 10px; }
-.eco2-chip .st { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.5); display: flex; align-items: center; gap: 5px; }
+.eco2-chip .st { font-family: var(--font-sans); font-size: 12px; line-height: 1.25; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 6px; }
+.eco2-chip .st i { flex: none; }
 .eco2-chip .st i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 
 /* selection dimming */
@@ -1201,8 +1202,7 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 /* foot line */
 .eco2-foot {
   position: absolute; left: 4px; bottom: 0;
-  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em;
-  text-transform: uppercase; color: rgba(255,255,255,0.38);
+  font-family: var(--font-sans); font-size: 12px; color: rgba(255,255,255,0.5);
 }
 
 /* VIEWER overlay (right side of the stage) */
@@ -1232,7 +1232,7 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
   .eco2-list-node { border-top: 1px solid rgba(255,255,255,0.12); padding: 16px 0; }
   .eco2-list-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
   .eco2-list-title { font-family: var(--font-serif); font-size: 20px; color: #fff; }
-  .eco2-list-dom { font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+  .eco2-list-dom { font-family: var(--font-sans); font-size: 12px; }
   .eco2-list .eco2-chip { position: static; display: inline-flex; margin: 0 8px 8px 0; }
 }
 
@@ -1245,6 +1245,13 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 .sa-surface-dark .sa-page-head { margin-bottom: 10px; }
 .sa-surface-dark .sa-page-head p { margin-bottom: 0; }
 .eco2-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+/* the page wrapper App.jsx puts around every page passes the shell's height down on the Ecosystem page (12/3) */
+.sa-page-fill { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.sa-page-fill[hidden] { display: none; }
+/* house labels in the viewer (David 11/9): body face, 12px or larger, normal tracking, as written */
+.eco2-wrap .dpanel .ph { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: normal; text-transform: none; color: rgba(255,255,255,0.72); }
+.eco2-wrap .dpanel .kv .v { font-size: 12px; }
+.eco2-vmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-family: var(--font-sans); font-size: 12px; font-weight: 600; }
 .eco2-wrap .eco2-stage { flex: 1; min-height: 0; height: auto; }
 @media (max-width: 1040px) {
   .sa-surface-dark .sa-content { height: auto; overflow: visible; display: block; }

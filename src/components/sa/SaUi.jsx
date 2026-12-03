@@ -65,7 +65,7 @@ export function PageHead({ eyebrow, title, em, desc, right }) {
   return (
     <div className="sa-page-head">
       <div>
-        <div className="ph-eyebrow sa-tele"><span className="bar"></span>{eyebrow}</div>
+        {eyebrow && <div className="ph-eyebrow sa-tele"><span className="bar"></span>{eyebrow}</div>}
         <h1>{title} {em && <em>{em}</em>}</h1>
         {desc && <p>{desc}</p>}
       </div>

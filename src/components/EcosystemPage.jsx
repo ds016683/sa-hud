@@ -10,6 +10,12 @@ import {
 
 const GHOST_STATE = Object.fromEntries(PLATFORMS.map((p) => [p.id, effectiveState(p)]))
 
+// House labels (David 11/9, 12/3): labels read in the body face, Title Case, normal tracking; no eyebrow over a title;
+// no em dash on screen. tc() Title-Cases a label (an all-caps constant is lowered first); nd() turns an em dash in a
+// data string into a comma.
+const tc = (s) => { const t = String(s ?? ''); return (/[a-z]/.test(t) ? t : t.toLowerCase()).replace(/(^|[\s(/])([a-z])/g, (m, a, b) => a + b.toUpperCase()) }
+const nd = (s) => (typeof s === 'string' ? s.replace(/\s*\u2014\s*/g, ', ') : s)
+
 // ---- Geometry, ported from the investor deck's hub-and-spoke surface ------
 const HUB_RADIUS = 110
 const RX_SPOKE = 330
@@ -80,7 +86,7 @@ function Hub({ eb, nm, tg }) {
   return (
     <div className="eco2-hub">
       <div className="eco2-hub-inner"></div>
-      <div className="eb">{eb}</div>
+      {eb && <div className="eb">{eb}</div>}
       <div className="nm">{nm}</div>
       <div className="tg">{tg}</div>
     </div>
@@ -174,9 +180,8 @@ function Stage({ geo, hub, hueOf, countLabel, footLegend, chipView, edgeColor, s
                 style={{ left: cardX, top: cardY, width: CARD_W, transform: 'translate(-50%, -50%)', '--node-hue': hueOf(g.id) }}
                 onClick={(e) => { e.stopPropagation(); onCard(g.id) }}
               >
-                <div className="eb">{g.label.toUpperCase()}</div>
-                <div className="nm">{g.label}</div>
-                <div className="ds">{g.desc}</div>
+                <div className="nm">{tc(g.label)}</div>
+                <div className="ds">{nd(g.desc)}</div>
                 <div className="ct">{countLabel(g, chips.length)}</div>
               </div>
               {chips.map(({ r, x, y }) => {
@@ -217,7 +222,7 @@ function KV({ k, children, link }) {
       <span className="k">{k}</span>
       {link
         ? <a className="v link" href={link} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>{children}</a>
-        : <span className="v">{children}</span>}
+        : <span className="v">{nd(children)}</span>}
     </div>
   )
 }
@@ -227,21 +232,21 @@ function ViewerShell({ eyebrow, eyebrowColor, health, name, url, note, onClose, 
     <div className="eco2-viewer" onClick={(e) => e.stopPropagation()}>
       <button className="eco2-viewer-x" onClick={onClose} aria-label="Close viewer">×</button>
       <div style={{ padding: '20px 20px 16px', borderBottom: '1px solid rgba(255,255,255,0.09)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <div className="sa-tele" style={{ color: eyebrowColor }}>{eyebrow}</div>
-          <span className="sa-tele" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: HEALTH_COLOR[health] }}>
+        <div className="sa-serif" style={{ fontSize: 24, color: '#fff', lineHeight: 1.15, paddingRight: 34 }}>{name}</div>
+        <div className="eco2-vmeta">
+          <span style={{ color: eyebrowColor }}>{eyebrow}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: HEALTH_COLOR[health] }}>
             <i style={{ width: 7, height: 7, borderRadius: '50%', background: HEALTH_COLOR[health], display: 'inline-block' }}></i>
-            {HEALTH_LABEL[health]}
+            {tc(HEALTH_LABEL[health])}
           </span>
         </div>
-        <div className="sa-serif" style={{ fontSize: 24, color: '#fff', marginTop: 5, lineHeight: 1.15 }}>{name}</div>
         {url && (
           <a href={url} target="_blank" rel="noopener noreferrer"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 10, fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--sa-accent)', textDecoration: 'none' }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 10, fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--sa-accent)', textDecoration: 'none' }}>
             <ExternalLink size={12} /> {url.replace('https://', '').replace('http://', '')}
           </a>
         )}
-        {note && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, letterSpacing: 0.8, color: 'rgba(255,255,255,0.45)', marginTop: 6 }}>{note.toUpperCase()}</div>}
+        {note && <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 6 }}>{nd(note)}</div>}
       </div>
       <div style={{ padding: '6px 20px 20px' }}>{children}</div>
     </div>
@@ -252,9 +257,9 @@ function AttentionPanel({ items }) {
   if (!items.length) return null
   return (
     <div className="dpanel" style={{ borderColor: 'rgba(248,199,97,0.35)' }}>
-      <div className="ph" style={{ color: HEALTH_COLOR.warn }}><ShieldAlert size={13} /> Needs attention · {items.length}</div>
+      <div className="ph" style={{ color: HEALTH_COLOR.warn }}><ShieldAlert size={13} /> Needs Attention · {items.length}</div>
       {items.map((it, i) => (
-        <div key={i} style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.75)', padding: '3px 0', lineHeight: 1.45 }}>· {it}</div>
+        <div key={i} style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', padding: '3px 0', lineHeight: 1.45 }}>· {nd(it)}</div>
       ))}
     </div>
   )
@@ -264,24 +269,24 @@ function RegistryViewer({ r, onClose }) {
   const g = CATEGORIES.find((x) => x.id === deriveCategory(r))
   const st = deriveState(r)
   const items = registryOpenItems(r)
-  const nullField = 'NULL — needs triage'
+  const nullField = 'Null, needs triage'
   return (
     <ViewerShell
-      eyebrow={`${g.label.toUpperCase()} · ${st.label.toUpperCase()}`}
+      eyebrow={`${tc(g.label)} · ${tc(st.label)}`}
       eyebrowColor={g.color}
       health={registryHealth(r)}
       name={r.name}
       url={r.url || null}
-      note={`TH-TOOLS REGISTRY · SNAPSHOT ${SNAPSHOT_AS_OF}`}
+      note={`th-tools Registry · Snapshot ${SNAPSHOT_AS_OF}`}
       onClose={onClose}
     >
       <AttentionPanel items={items} />
       <div className="dpanel">
-        <div className="ph"><ShieldAlert size={13} /> Governance (state is derived from these)</div>
+        <div className="ph"><ShieldAlert size={13} /> Governance (State Is Derived From These)</div>
         <KV k="Lane">{r.lane ? LANE_LABEL[r.lane] : nullField}</KV>
-        <KV k="Build class">{r.buildClass ? BUILD_CLASS_LABEL[r.buildClass] : nullField}</KV>
+        <KV k="Build Class">{r.buildClass ? BUILD_CLASS_LABEL[r.buildClass] : nullField}</KV>
         <KV k="Contract">{r.contractStatus ? CONTRACT_STATUS_LABEL[r.contractStatus] : nullField}</KV>
-        {r.dataClass && <KV k="Data class">{r.dataClass}</KV>}
+        {r.dataClass && <KV k="Data Class">{r.dataClass}</KV>}
         {r.retired && <KV k="Retirement">Retirement date set</KV>}
       </div>
       <div className="dpanel">
@@ -321,7 +326,7 @@ function GhostViewer({ p, onClose, unregistered = true }) {
   const commitsUrl = p.github ? `https://github.com/${p.github.repo}/commits/${p.github.branch}` : null
   return (
     <ViewerShell
-      eyebrow={unregistered ? `UNREGISTERED · OBSERVED (${(g?.label || '').toUpperCase()})` : `${(g?.label || '').toUpperCase()} · ${LIFECYCLE_LABEL[st.lifecycle]}`}
+      eyebrow={unregistered ? `Unregistered · Observed (${tc(g?.label || '')})` : `${tc(g?.label || '')} · ${tc(LIFECYCLE_LABEL[st.lifecycle])}`}
       eyebrowColor={unregistered ? 'rgba(255,255,255,0.55)' : g?.color}
       health={unregistered ? 'warn' : st.health}
       name={p.name}
@@ -329,27 +334,27 @@ function GhostViewer({ p, onClose, unregistered = true }) {
       note={p.production?.note || null}
       onClose={onClose}
     >
-      <AttentionPanel items={unregistered ? ['Not in the th-tools registry — register it (build_class covers personal tools) to bring it under surveillance', ...st.openItems] : st.openItems} />
+      <AttentionPanel items={unregistered ? ['Not in the th-tools registry. Register it (build_class covers personal tools) to bring it under surveillance', ...st.openItems] : st.openItems} />
       <div className="dpanel">
-        <div className="ph"><GitBranch size={13} /> GitHub (observed)</div>
+        <div className="ph"><GitBranch size={13} /> GitHub (Observed)</div>
         <KV k="Repo" link={`https://github.com/${p.github.repo}`}>{p.github.repo}</KV>
         <KV k="Branch">{p.github.branch}</KV>
         <KV k="Visibility">{p.github.visibility}</KV>
       </div>
       <div className="dpanel">
-        <div className="ph"><Database size={13} /> Supabase (observed)</div>
+        <div className="ph"><Database size={13} /> Supabase (Observed)</div>
         <KV k="Project">{p.supabase.project}</KV>
       </div>
       <div className="dpanel">
-        <div className="ph"><Rocket size={13} /> Vercel (observed)</div>
+        <div className="ph"><Rocket size={13} /> Vercel (Observed)</div>
         <KV k="Project">{p.vercel.project}</KV>
         <KV k="Deploy">{p.vercel.deploy}</KV>
       </div>
       <div className="dpanel">
-        <div className="ph"><Users size={13} /> Co-collaborators · {p.collaborators.length}</div>
+        <div className="ph"><Users size={13} /> Co-Collaborators · {p.collaborators.length}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 4 }}>
           {p.collaborators.map((c) => (
-            <span key={c} style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'rgba(255,255,255,0.75)', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 999, padding: '3px 9px' }}>{c}</span>
+            <span key={c} style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 999, padding: '3px 9px' }}>{c}</span>
           ))}
         </div>
       </div>
@@ -358,7 +363,7 @@ function GhostViewer({ p, onClose, unregistered = true }) {
           <button onClick={() => setLogOpen(!logOpen)}
             style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'transparent', border: 0, cursor: 'pointer', padding: 0 }}>
             <span className="ph" style={{ marginBottom: 0, flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ScrollText size={13} /> Change log · {p.changelog.length}
+              <ScrollText size={13} /> Change Log · {p.changelog.length}
             </span>
             <ChevronDown size={14} style={{ color: 'rgba(255,255,255,0.5)', transform: logOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
           </button>
@@ -366,14 +371,14 @@ function GhostViewer({ p, onClose, unregistered = true }) {
             <div style={{ marginTop: 10 }}>
               {p.changelog.map((c, i) => (
                 <div key={i} style={{ display: 'flex', gap: 10, padding: '6px 0', borderTop: i ? '1px solid rgba(255,255,255,0.07)' : 'none' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--sa-accent)', flex: '0 0 74px' }}>{c.date}</span>
-                  <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.8)', lineHeight: 1.45 }}>{c.entry}</span>
+                  <span style={{ fontSize: 12, color: 'var(--sa-accent)', flex: '0 0 74px' }}>{c.date}</span>
+                  <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.8)', lineHeight: 1.45 }}>{nd(c.entry)}</span>
                 </div>
               ))}
               {commitsUrl && (
                 <a href={commitsUrl} target="_blank" rel="noopener noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 1, color: 'var(--sa-accent)', textDecoration: 'none' }}>
-                  FULL HISTORY ON GITHUB <ExternalLink size={11} />
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, fontSize: 12, color: 'var(--sa-accent)', textDecoration: 'none' }}>
+                  Full History On GitHub <ExternalLink size={11} />
                 </a>
               )}
             </div>
@@ -394,13 +399,13 @@ function FallbackList({ registered, onChip }) {
         return (
           <div key={g.id} className="eco2-list-node">
             <div className="eco2-list-head">
-              <span className="eco2-list-title">{g.label}</span>
-              <span className="eco2-list-dom" style={{ color: g.color }}>{rows.length} REGISTERED</span>
+              <span className="eco2-list-title">{tc(g.label)}</span>
+              <span className="eco2-list-dom" style={{ color: g.color }}>{rows.length} Registered</span>
             </div>
             {rows.map((r) => (
               <div key={r.id} className="eco2-chip" onClick={() => onChip(r.id)}>
                 <div className="nm"><span className="dia">◆</span>{r.label}</div>
-                <div className="st"><i style={{ background: HEALTH_COLOR[registryHealth(r)] }}></i>{deriveState(r).label}</div>
+                <div className="st"><i style={{ background: HEALTH_COLOR[registryHealth(r)] }}></i>{tc(deriveState(r).label)}</div>
               </div>
             ))}
           </div>
@@ -417,12 +422,10 @@ const VIEWS = [
 ]
 
 const TH_HUB = {
-  eb: 'TH-TOOLS REGISTRY',
   nm: 'Third Horizon Platforms',
   tg: `tools.thirdhorizon.com · snapshot ${SNAPSHOT_AS_OF}`,
 }
 const DAVID_HUB = {
-  eb: 'OPERATOR',
   nm: "David's Architecture",
   tg: 'Built, operated, and evolving',
 }
@@ -566,9 +569,8 @@ export default function EcosystemPage() {
   return (
     <div className="eco2-wrap">
       <PageHead
-        eyebrow="NETWORK · ECOSYSTEM"
-        title="Ecosystem"
-        em={isTH ? '— the firm platform map' : "— David's architecture"}
+        title="Ecosystem,"
+        em={isTH ? 'the firm platform map' : "David's architecture"}
         desc={isTH
           ? `One-for-one mirror of the th-tools platform registry (live pull ${SNAPSHOT_AS_OF}). ${TH_ROWS.length} platforms · ${TH_GEO.length} categories · category and state derived, never stored · ${triageCount} open triage items.`
           : `The full observed inventory: every platform in your repos, on your own frame. ${PLATFORMS.length} platforms across ${GROUPS.length} branches.`}
@@ -590,33 +592,33 @@ export default function EcosystemPage() {
         litSet={!isTH && davidFocus ? SANDBOX_LIT : null}
         focusBBox={!isTH && davidFocus ? SANDBOX_FOCUS_BBOX : null}
         countLabel={isTH
-          ? (g, n) => `${n} REGISTERED`
-          : (g, n) => (g.id === 'sandbox' && !davidFocus ? `${n} BRANCHES` : `${n} PLATFORMS`)}
+          ? (g, n) => `${n} Registered`
+          : (g, n) => (g.id === 'sandbox' && !davidFocus ? `${n} Branches` : `${n} Platforms`)}
         forceUp={!isTH && !!davidFocus}
         naturalW={isTH ? TH_NATURAL_W : undefined}
         naturalH={isTH ? TH_NATURAL_H : undefined}
         chipView={isTH
-          ? (r) => ({ url: r.url || null, dot: HEALTH_COLOR[registryHealth(r)], label: `${deriveState(r).label.toUpperCase()} · OPEN VIEWER` })
+          ? (r) => ({ url: r.url || null, dot: HEALTH_COLOR[registryHealth(r)], label: tc(deriveState(r).label) })
           : (p) => p.folder
-            ? ({ url: null, dot: p.color, label: `${p.count} PLATFORMS · OPEN BRANCH` })
-            : ({ url: p.production?.url || null, dot: HEALTH_COLOR[GHOST_STATE[p.id].health], label: `${LIFECYCLE_LABEL[GHOST_STATE[p.id].lifecycle]} · OPEN VIEWER` })}
+            ? ({ url: null, dot: p.color, label: `${p.count} Platforms` })
+            : ({ url: p.production?.url || null, dot: HEALTH_COLOR[GHOST_STATE[p.id].health], label: tc(LIFECYCLE_LABEL[GHOST_STATE[p.id].lifecycle]) })}
         edgeColor={isTH
           ? (r) => STATE_COLOR[deriveState(r).state]
           : (p) => p.folder ? p.color : LIFECYCLE_COLOR[GHOST_STATE[p.id].lifecycle]}
         footLegend={isTH ? (
           <>
-            <span style={{ marginRight: 22 }}>STATE IS DERIVED, NEVER STORED · ESC RELEASES</span>
-            <span className="eco2-leg"><i style={{ background: STATE_COLOR.production }}></i>PRODUCTION</span>
-            <span className="eco2-leg"><i style={{ background: STATE_COLOR.bd_demo }}></i>PILOT / BD / BUILDING</span>
-            <span className="eco2-leg"><i style={{ background: STATE_COLOR.sandbox }}></i>SANDBOX</span>
-            <span className="eco2-leg"><i style={{ background: STATE_COLOR.needs_review }}></i>NEEDS REVIEW / RETIRED</span>
+            <span style={{ marginRight: 22 }}>State Is Derived, Never Stored · Esc Releases</span>
+            <span className="eco2-leg"><i style={{ background: STATE_COLOR.production }}></i>Production</span>
+            <span className="eco2-leg"><i style={{ background: STATE_COLOR.bd_demo }}></i>Pilot / BD / Building</span>
+            <span className="eco2-leg"><i style={{ background: STATE_COLOR.sandbox }}></i>Sandbox</span>
+            <span className="eco2-leg"><i style={{ background: STATE_COLOR.needs_review }}></i>Needs Review / Retired</span>
           </>
         ) : (
           <>
-            <span style={{ marginRight: 22 }}>OBSERVED INVENTORY · ESC RELEASES</span>
-            <span className="eco2-leg"><i style={{ background: LIFECYCLE_COLOR.live }}></i>LIVE</span>
-            <span className="eco2-leg"><i style={{ background: LIFECYCLE_COLOR.dev }}></i>IN DEVELOPMENT</span>
-            <span className="eco2-leg"><i style={{ background: LIFECYCLE_COLOR.inactive }}></i>SUSPENDED</span>
+            <span style={{ marginRight: 22 }}>Observed Inventory · Esc Releases</span>
+            <span className="eco2-leg"><i style={{ background: LIFECYCLE_COLOR.live }}></i>Live</span>
+            <span className="eco2-leg"><i style={{ background: LIFECYCLE_COLOR.dev }}></i>In Development</span>
+            <span className="eco2-leg"><i style={{ background: LIFECYCLE_COLOR.inactive }}></i>Suspended</span>
           </>
         )}
         sel={selKind === 'registered' || selKind === 'david' ? sel : null}

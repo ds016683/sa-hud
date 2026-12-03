@@ -270,7 +270,9 @@ export default function App() {
         <Topbar active={active} onBack={goBack} />
         <div className="sa-content">
           {globalItem && <ItemDetail key={globalItem.id} host="page" item={globalItem} initialTab={globalItemTab || 'briefing'} onClose={closeCard} onNavigate={setRoute} />}
-          <div hidden={!!globalItem} key={pageEpoch}>
+          {/* sa-page-fill (12/3): since the one-chassis wrapper (11/4) the Ecosystem stage had no height, scaled to 0, and
+              the page drew empty; on that page the wrapper passes the shell's height down. */}
+          <div hidden={!!globalItem} key={pageEpoch} className={active === 'ecosystem' ? 'sa-page-fill' : undefined}>
           {active === 'river'            && <LandingPage onNavigate={setActive} />}
           {active === 'journey'          && <JourneyPage onNavigate={setActive} />}
           {active === 'agenda'           && <AgendaPage onNavigate={setRoute} />}
