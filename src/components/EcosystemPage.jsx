@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
-import { ExternalLink, GitBranch, Database, Rocket, Users, ScrollText, ChevronDown, ChevronUp, ShieldAlert } from 'lucide-react'
+import { ExternalLink, GitBranch, Database, Rocket, Users, ScrollText, ChevronDown, ChevronUp, ShieldAlert, KeyRound, Layers, FolderGit2 } from 'lucide-react'
 import { PageHead } from './sa/SaUi'
+import { supabase } from '../lib/supabase'
 import { GROUPS, SUBGROUPS, PLATFORMS, HEALTH_COLOR, HEALTH_LABEL, LIFECYCLE_LABEL, LIFECYCLE_COLOR, effectiveState } from '../constants/ecosystemArchitecture'
 import {
   CATEGORIES, REGISTRY, SNAPSHOT_AS_OF,
   deriveCategory, deriveState, STATE_COLOR, registryOpenItems, registryHealth,
   LANE_LABEL, BUILD_CLASS_LABEL, CONTRACT_STATUS_LABEL,
 } from '../constants/thToolsRegistry'
+import { CIP_GROUPS, CIP_PLATFORMS } from '../constants/cipPlatforms'
 
 const GHOST_STATE = Object.fromEntries(PLATFORMS.map((p) => [p.id, effectiveState(p)]))
 
@@ -15,6 +17,9 @@ const GHOST_STATE = Object.fromEntries(PLATFORMS.map((p) => [p.id, effectiveStat
 // data string into a comma.
 const tc = (s) => { const t = String(s ?? ''); return (/[a-z]/.test(t) ? t : t.toLowerCase()).replace(/(^|[\s(/])([a-z])/g, (m, a, b) => a + b.toUpperCase()) }
 const nd = (s) => (typeof s === 'string' ? s.replace(/\s*\u2014\s*/g, ', ') : s)
+// a link only for a real address: https as given, a bare host gets https, anything else (a TBD note) stays text
+const linkOf = (u) => (!u ? null : /^https?:\/\//.test(u) ? u : /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(u) ? `https://${u}` : null)
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 // ---- Geometry, ported from the investor deck's hub-and-spoke surface ------
 const HUB_RADIUS = 110
@@ -82,13 +87,12 @@ function geoFor(groups, angleOf, itemsFor) {
   })
 }
 
-function Hub({ eb, nm, tg }) {
+function Hub({ nm, tg }) {
   return (
     <div className="eco2-hub">
       <div className="eco2-hub-inner"></div>
-      {eb && <div className="eb">{eb}</div>}
       <div className="nm">{nm}</div>
-      <div className="tg">{tg}</div>
+      {tg && <div className="tg">{tg}</div>}
     </div>
   )
 }
@@ -108,21 +112,22 @@ function Stage({ geo, hub, hueOf, countLabel, footLegend, chipView, edgeColor, s
   }, [])
 
   const hasSel = sel !== null || litGroup !== null
-  const fitScale = Math.min(1, dims.w / naturalW, dims.h / naturalH)
 
   let transform
   const zoomed = litGroup ? geo.find((x) => x.g.id === litGroup) : null
   if (zoomed) {
     const viewerW = sel ? 400 : 0
-    const k = Math.min(1.2, (dims.w - viewerW - 70) / zoomed.bbox.w, (dims.h - 80) / zoomed.bbox.h)
+    const k = Math.max(0.1, Math.min(1.2, (dims.w - viewerW - 70) / zoomed.bbox.w, (dims.h - 80) / zoomed.bbox.h))
     transform = `translate(${-zoomed.bbox.cx * k - viewerW / 2}px, ${-zoomed.bbox.cy * k}px) scale(${k})`
   } else if (focusBBox) {
     const viewerW = sel ? 400 : 0
-    const k = Math.min(1.1, (dims.w - viewerW - 70) / focusBBox.w, (dims.h - 80) / focusBBox.h)
+    const k = Math.max(0.1, Math.min(1.1, (dims.w - viewerW - 70) / focusBBox.w, (dims.h - 80) / focusBBox.h))
     transform = `translate(${-focusBBox.cx * k - viewerW / 2}px, ${-focusBBox.cy * k}px) scale(${k})`
   } else {
-    const shift = sel ? -380 : 0
-    transform = `translateX(${shift}px) scale(${fitScale})`
+    // with a viewer open the whole scene fits in the room left of it (12/3: a fixed shift pushed the left branch off)
+    const viewerW = sel ? 400 : 0
+    const k = Math.max(0.1, Math.min(1, (dims.w - viewerW) / naturalW, dims.h / naturalH))
+    transform = `translateX(${-viewerW / 2}px) scale(${k})`
   }
 
   return (
@@ -181,7 +186,7 @@ function Stage({ geo, hub, hueOf, countLabel, footLegend, chipView, edgeColor, s
                 onClick={(e) => { e.stopPropagation(); onCard(g.id) }}
               >
                 <div className="nm">{tc(g.label)}</div>
-                <div className="ds">{nd(g.desc)}</div>
+                {g.desc && <div className="ds">{nd(g.desc)}</div>}
                 <div className="ct">{countLabel(g, chips.length)}</div>
               </div>
               {chips.map(({ r, x, y }) => {
@@ -228,20 +233,28 @@ function KV({ k, children, link }) {
 }
 
 function ViewerShell({ eyebrow, eyebrowColor, health, name, url, note, onClose, children }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 1040px)').matches) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [name])
+  const href = linkOf(url)
   return (
-    <div className="eco2-viewer" onClick={(e) => e.stopPropagation()}>
+    <div className="eco2-viewer" ref={ref} onClick={(e) => e.stopPropagation()}>
       <button className="eco2-viewer-x" onClick={onClose} aria-label="Close viewer">×</button>
       <div style={{ padding: '20px 20px 16px', borderBottom: '1px solid rgba(255,255,255,0.09)' }}>
         <div className="sa-serif" style={{ fontSize: 24, color: '#fff', lineHeight: 1.15, paddingRight: 34 }}>{name}</div>
         <div className="eco2-vmeta">
           <span style={{ color: eyebrowColor }}>{eyebrow}</span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: HEALTH_COLOR[health] }}>
-            <i style={{ width: 7, height: 7, borderRadius: '50%', background: HEALTH_COLOR[health], display: 'inline-block' }}></i>
-            {tc(HEALTH_LABEL[health])}
-          </span>
+          {health && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: HEALTH_COLOR[health] }}>
+              <i style={{ width: 7, height: 7, borderRadius: '50%', background: HEALTH_COLOR[health], display: 'inline-block' }}></i>
+              {tc(HEALTH_LABEL[health])}
+            </span>
+          )}
         </div>
-        {url && (
-          <a href={url} target="_blank" rel="noopener noreferrer"
+        {url && !href && <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 10 }}>{nd(url)}</div>}
+        {href && (
+          <a href={href} target="_blank" rel="noopener noreferrer"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 10, fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--sa-accent)', textDecoration: 'none' }}>
             <ExternalLink size={12} /> {url.replace('https://', '').replace('http://', '')}
           </a>
@@ -269,7 +282,7 @@ function RegistryViewer({ r, onClose }) {
   const g = CATEGORIES.find((x) => x.id === deriveCategory(r))
   const st = deriveState(r)
   const items = registryOpenItems(r)
-  const nullField = 'Null, needs triage'
+  const nullField = 'Null, Needs Triage'
   return (
     <ViewerShell
       eyebrow={`${tc(g.label)} · ${tc(st.label)}`}
@@ -283,9 +296,9 @@ function RegistryViewer({ r, onClose }) {
       <AttentionPanel items={items} />
       <div className="dpanel">
         <div className="ph"><ShieldAlert size={13} /> Governance (State Is Derived From These)</div>
-        <KV k="Lane">{r.lane ? LANE_LABEL[r.lane] : nullField}</KV>
-        <KV k="Build Class">{r.buildClass ? BUILD_CLASS_LABEL[r.buildClass] : nullField}</KV>
-        <KV k="Contract">{r.contractStatus ? CONTRACT_STATUS_LABEL[r.contractStatus] : nullField}</KV>
+        <KV k="Lane">{r.lane ? tc(LANE_LABEL[r.lane]) : nullField}</KV>
+        <KV k="Build Class">{r.buildClass ? tc(BUILD_CLASS_LABEL[r.buildClass]) : nullField}</KV>
+        <KV k="Contract">{r.contractStatus ? tc(CONTRACT_STATUS_LABEL[r.contractStatus]) : nullField}</KV>
         {r.dataClass && <KV k="Data Class">{r.dataClass}</KV>}
         {r.retired && <KV k="Retirement">Retirement date set</KV>}
       </div>
@@ -389,25 +402,60 @@ function GhostViewer({ p, onClose, unregistered = true }) {
   )
 }
 
+/* CIP view: one platform's access points, way in, build stack and home, as on the access sheet (12/3) */
+const lines = (s) => String(s || '').split(' · ').map((t, i) => <div key={i}>{nd(t)}</div>)
+
+function CipViewer({ p, code, onClose }) {
+  const g = CIP_GROUPS.find((x) => x.id === p.group)
+  return (
+    <ViewerShell eyebrow={g?.label} eyebrowColor={g?.color} name={p.label} onClose={onClose}>
+      <div className="dpanel">
+        <div className="ph"><ExternalLink size={13} /> Access Points</div>
+        {p.links.map((l) => (
+          <a key={l.url} className="eco2-cip-link" href={l.url} target="_blank" rel="noopener noreferrer">
+            <span className="u">{l.url.replace('https://', '').replace('http://', '')}</span>
+            <span className="k">{nd(l.label)}</span>
+          </a>
+        ))}
+      </div>
+      <div className="dpanel">
+        <div className="ph"><KeyRound size={13} /> Way In</div>
+        <div className="eco2-cip-text">{nd(p.way)}{code && <> <b>{code}</b></>}</div>
+      </div>
+      <div className="dpanel">
+        <div className="ph"><Layers size={13} /> Build Stack</div>
+        <div className="eco2-cip-text">{lines(p.stack)}</div>
+      </div>
+      <div className="dpanel">
+        <div className="ph"><FolderGit2 size={13} /> Where It Lives</div>
+        <div className="eco2-cip-text">{lines(p.where)}</div>
+      </div>
+    </ViewerShell>
+  )
+}
+
 /* ---------------- narrow fallback ---------------- */
-function FallbackList({ registered, onChip }) {
+function FallbackList({ groups, rowsOf, countText, chipView, sel, onChip }) {
   return (
     <div className="eco2-list">
-      {CATEGORIES.map((g) => {
-        const rows = registered.filter((r) => r.cat === g.id)
+      {groups.map((g) => {
+        const rows = rowsOf(g)
         if (!rows.length) return null
         return (
           <div key={g.id} className="eco2-list-node">
             <div className="eco2-list-head">
               <span className="eco2-list-title">{tc(g.label)}</span>
-              <span className="eco2-list-dom" style={{ color: g.color }}>{rows.length} Registered</span>
+              <span className="eco2-list-dom" style={{ color: g.color }}>{countText(g, rows.length)}</span>
             </div>
-            {rows.map((r) => (
-              <div key={r.id} className="eco2-chip" onClick={() => onChip(r.id)}>
-                <div className="nm"><span className="dia">◆</span>{r.label}</div>
-                <div className="st"><i style={{ background: HEALTH_COLOR[registryHealth(r)] }}></i>{tc(deriveState(r).label)}</div>
-              </div>
-            ))}
+            {rows.map((r) => {
+              const cv = chipView(r)
+              return (
+                <div key={r.id} className={`eco2-chip${sel === r.id ? ' on' : ''}`} onClick={() => onChip(r.id)}>
+                  <div className="nm"><span className="dia">◆</span>{r.label}</div>
+                  <div className="st"><i style={{ background: cv.dot }}></i>{cv.label}</div>
+                </div>
+              )
+            })}
           </div>
         )
       })}
@@ -419,6 +467,7 @@ function FallbackList({ registered, onChip }) {
 const VIEWS = [
   { id: 'th', label: 'Third Horizon' },
   { id: 'david', label: 'David' },
+  { id: 'cip', label: 'CIP' },
 ]
 
 const TH_HUB = {
@@ -430,7 +479,10 @@ const DAVID_HUB = {
   tg: 'Built, operated, and evolving',
 }
 
+const CIP_HUB = { nm: 'CIP' }
+
 const TH_HUE = Object.fromEntries(CATEGORIES.map((g) => [g.id, g.color]))
+const CIP_HUE = Object.fromEntries(CIP_GROUPS.map((g) => [g.id, g.color]))
 const DAVID_HUE = Object.fromEntries(GROUPS.map((g) => [g.id, g.color]))
 
 // ---- TH view: the SAME six nodes off the nucleus as the th-tools map —
@@ -516,7 +568,10 @@ const SUB_ENTRIES = SUBGROUPS.map((sg) => {
   const ys = [pos.y - CARD_HH, pos.y + CARD_HH, ...chips.flatMap(({ y }) => [y - CHIP_H / 2, y + CHIP_H / 2])]
   return {
     g: sg, cardX: pos.x, cardY: pos.y, chips, from: { x: SBX, y: 0 },
-    bbox: { cx: 0, cy: 0, w: 0, h: 0 },
+    bbox: {
+      cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2,
+      w: Math.max(...xs) - Math.min(...xs) + 120, h: Math.max(...ys) - Math.min(...ys) + 120,
+    },
     _xs: xs, _ys: ys,
   }
 })
@@ -540,6 +595,37 @@ const SANDBOX_FOCUS_BBOX = {
 }
 const SANDBOX_LIT = new Set(['sandbox', 'bd', 'tl', 'global'])
 
+// CIP view: the four exhibits of the access sheet, clockwise from the top in exhibit order.
+const CIP_ANGLE = { investor: 0, operations: 90, proposals: 180, client: 270 }
+const CIP_GEO = geoFor(CIP_GROUPS, CIP_ANGLE, (g) => CIP_PLATFORMS.filter((p) => p.group === g.id))
+const CIP_EXT = CIP_GEO.reduce((m, e) => ({
+  x: Math.max(m.x, Math.abs(e.cardX) + CARD_HW, ...e.chips.map(({ x }) => Math.abs(x) + CHIP_W / 2)),
+  y: Math.max(m.y, Math.abs(e.cardY) + CARD_HH, ...e.chips.map(({ y }) => Math.abs(y) + 36)),
+}), { x: HUB_RADIUS, y: HUB_RADIUS })
+const CIP_NATURAL_W = 2 * CIP_EXT.x + 80
+const CIP_NATURAL_H = 2 * CIP_EXT.y + 90
+
+// The CIP view's access codes load from Ledger storage with the signed-in session, never from the bundle (12/3).
+function useCipCodes(on) {
+  const [codes, setCodes] = useState({})
+  useEffect(() => {
+    if (!on) return
+    let alive = true
+    ;(async () => {
+      try {
+        const { data, error } = await supabase.storage.from('project-files').createSignedUrl('ecosystem/cip-access.json', 60)
+        if (error || !data?.signedUrl) return
+        const res = await fetch(`${data.signedUrl}&cb=${Date.now()}`, { cache: 'no-store' })
+        if (!res.ok) return
+        const d = await res.json()
+        if (alive && d && d.codes && typeof d.codes === 'object') setCodes(d.codes)
+      } catch { /* no session or no file: the chips read Access Code */ }
+    })()
+    return () => { alive = false }
+  }, [on])
+  return codes
+}
+
 export default function EcosystemPage() {
   const [view, setView] = useState('th')
   const [davidFocus, setDavidFocus] = useState(null) // null | 'sandbox'
@@ -548,8 +634,10 @@ export default function EcosystemPage() {
   const [litGroup, setLitGroup] = useState(null)
 
   const isTH = view === 'th'
+  const isCIP = view === 'cip'
   const regRow = isTH && selKind === 'registered' ? TH_ROWS.find((r) => r.id === sel) : null
-  const davidRow = !isTH && selKind === 'david' ? PLATFORMS.find((p) => p.id === sel) : null
+  const davidRow = view === 'david' && selKind === 'david' ? PLATFORMS.find((p) => p.id === sel) : null
+  const cipRow = isCIP && selKind === 'cip' ? CIP_PLATFORMS.find((p) => p.id === sel) : null
   const triageCount = TH_ROWS.reduce((n, r) => n + registryOpenItems(r).length, 0)
 
   useEffect(() => {
@@ -564,16 +652,29 @@ export default function EcosystemPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [sel, litGroup, davidFocus])
 
+  const cipCodes = useCipCodes(isCIP)
+    const davidChip = (p) => p.folder
+    ? ({ url: null, dot: p.color, label: plural(p.count, 'Platform', 'Platforms') })
+    : ({ url: linkOf(p.production?.url), dot: HEALTH_COLOR[GHOST_STATE[p.id].health], label: tc(LIFECYCLE_LABEL[GHOST_STATE[p.id].lifecycle]) })
+  const chipView = isTH
+    ? (r) => ({ url: linkOf(r.url), dot: HEALTH_COLOR[registryHealth(r)], label: tc(deriveState(r).label) })
+    : isCIP
+      ? (p) => ({ url: linkOf(p.links[0]?.url), dot: CIP_HUE[p.group], label: cipCodes[p.id] ? `Code ${cipCodes[p.id]}` : p.short })
+      : davidChip
+  const pickKind = isTH ? 'registered' : isCIP ? 'cip' : 'david'
+
   const clearAll = () => { setSel(null); setSelKind(null); setLitGroup(null) }
 
   return (
     <div className="eco2-wrap">
       <PageHead
         title="Ecosystem,"
-        em={isTH ? 'the firm platform map' : "David's architecture"}
-        desc={isTH
+        em={isTH ? 'the firm platform map' : isCIP ? 'the CIP platforms' : "David's architecture"}
+        desc={isCIP
+          ? `The platforms at hand for fundraising: ${CIP_PLATFORMS.length} platforms across ${CIP_GROUPS.length} categories.`
+          : isTH
           ? `One-for-one mirror of the th-tools platform registry (live pull ${SNAPSHOT_AS_OF}). ${TH_ROWS.length} platforms · ${TH_GEO.length} categories · category and state derived, never stored · ${triageCount} open triage items.`
-          : `The full observed inventory: every platform in your repos, on your own frame. ${PLATFORMS.length} platforms across ${GROUPS.length} branches.`}
+            : `The full observed inventory: every platform in your repos, on your own frame. ${PLATFORMS.length} platforms across ${GROUPS.length} branches.`}
         right={
           <div className="pill-toggle">
             {VIEWS.map((v) => (
@@ -584,28 +685,31 @@ export default function EcosystemPage() {
           </div>
         }
       />
+      <div className="eco2-body">
       <Stage
-        key={isTH ? 'th' : 'david'}
-        geo={isTH ? TH_GEO : davidFocus ? DAVID_GEO_EXPANDED : DAVID_GEO}
-        hub={isTH ? TH_HUB : DAVID_HUB}
-        hueOf={(id) => (isTH ? TH_HUE : { ...DAVID_HUE, ...SUB_HUE })[id]}
-        litSet={!isTH && davidFocus ? SANDBOX_LIT : null}
-        focusBBox={!isTH && davidFocus ? SANDBOX_FOCUS_BBOX : null}
+        key={view}
+        geo={isTH ? TH_GEO : isCIP ? CIP_GEO : davidFocus ? DAVID_GEO_EXPANDED : DAVID_GEO}
+        hub={isTH ? TH_HUB : isCIP ? CIP_HUB : DAVID_HUB}
+        hueOf={(id) => (isTH ? TH_HUE : isCIP ? CIP_HUE : { ...DAVID_HUE, ...SUB_HUE })[id]}
+        litSet={view === 'david' && davidFocus ? SANDBOX_LIT : null}
+        focusBBox={view === 'david' && davidFocus ? SANDBOX_FOCUS_BBOX : null}
         countLabel={isTH
           ? (g, n) => `${n} Registered`
-          : (g, n) => (g.id === 'sandbox' && !davidFocus ? `${n} Branches` : `${n} Platforms`)}
-        forceUp={!isTH && !!davidFocus}
-        naturalW={isTH ? TH_NATURAL_W : undefined}
-        naturalH={isTH ? TH_NATURAL_H : undefined}
-        chipView={isTH
-          ? (r) => ({ url: r.url || null, dot: HEALTH_COLOR[registryHealth(r)], label: tc(deriveState(r).label) })
-          : (p) => p.folder
-            ? ({ url: null, dot: p.color, label: `${p.count} Platforms` })
-            : ({ url: p.production?.url || null, dot: HEALTH_COLOR[GHOST_STATE[p.id].health], label: tc(LIFECYCLE_LABEL[GHOST_STATE[p.id].lifecycle]) })}
+          : isCIP
+            ? (g, n) => plural(n, 'Platform', 'Platforms')
+            : (g, n) => (g.id === 'sandbox' ? plural(davidFocus ? SUBGROUPS.length : n, 'Branch', 'Branches') : plural(n, 'Platform', 'Platforms'))}
+        forceUp={view === 'david' && !!davidFocus}
+        naturalW={isTH ? TH_NATURAL_W : isCIP ? CIP_NATURAL_W : undefined}
+        naturalH={isTH ? TH_NATURAL_H : isCIP ? CIP_NATURAL_H : undefined}
+        chipView={chipView}
         edgeColor={isTH
           ? (r) => STATE_COLOR[deriveState(r).state]
+          : isCIP
+            ? (p) => CIP_HUE[p.group]
           : (p) => p.folder ? p.color : LIFECYCLE_COLOR[GHOST_STATE[p.id].lifecycle]}
-        footLegend={isTH ? (
+        footLegend={isCIP ? (
+          <span>Esc Releases</span>
+        ) : isTH ? (
           <>
             <span style={{ marginRight: 22 }}>State Is Derived, Never Stored · Esc Releases</span>
             <span className="eco2-leg"><i style={{ background: STATE_COLOR.production }}></i>Production</span>
@@ -621,22 +725,31 @@ export default function EcosystemPage() {
             <span className="eco2-leg"><i style={{ background: LIFECYCLE_COLOR.inactive }}></i>Suspended</span>
           </>
         )}
-        sel={selKind === 'registered' || selKind === 'david' ? sel : null}
+        sel={selKind === 'registered' || selKind === 'david' || selKind === 'cip' ? sel : null}
         litGroup={litGroup}
         onChip={(id) => {
-          if (!isTH && id.startsWith('sub:')) { setDavidFocus('sandbox'); setSel(null); setSelKind(null); setLitGroup(null); return }
-          setSel(id); setSelKind(isTH ? 'registered' : 'david')
+          if (view === 'david' && id.startsWith('sub:')) { setDavidFocus('sandbox'); setSel(null); setSelKind(null); setLitGroup(null); return }
+          setSel(id); setSelKind(pickKind)
         }}
         onCard={(id) => {
-          if (!isTH && id === 'sandbox' && !davidFocus) { setDavidFocus('sandbox'); setSel(null); setSelKind(null); setLitGroup(null); return }
+          if (view === 'david' && id === 'sandbox' && !davidFocus) { setDavidFocus('sandbox'); setSel(null); setSelKind(null); setLitGroup(null); return }
           setLitGroup(litGroup === id ? null : id); setSel(null); setSelKind(null)
         }}
         onClear={clearAll}
         onUp={() => { clearAll(); setDavidFocus(null) }}
       />
-      {isTH && <FallbackList registered={TH_ROWS} onChip={(id) => { setSel(id); setSelKind('registered') }} />}
+      <FallbackList
+        groups={isTH ? CATEGORIES : isCIP ? CIP_GROUPS : GROUPS}
+        rowsOf={isTH ? (g) => TH_ROWS.filter((r) => r.cat === g.id) : isCIP ? (g) => CIP_PLATFORMS.filter((p) => p.group === g.id) : (g) => PLATFORMS.filter((p) => p.group === g.id)}
+        countText={(g, n) => (isTH ? `${n} Registered` : plural(n, 'Platform', 'Platforms'))}
+        chipView={chipView}
+        sel={sel}
+        onChip={(id) => { setSel(id); setSelKind(pickKind) }}
+      />
       {regRow && <RegistryViewer r={regRow} onClose={() => { setSel(null); setSelKind(null) }} />}
       {davidRow && <GhostViewer p={davidRow} unregistered={false} onClose={() => { setSel(null); setSelKind(null) }} />}
+      {cipRow && <CipViewer p={cipRow} code={cipCodes[cipRow.id]} onClose={() => { setSel(null); setSelKind(null) }} />}
+      </div>
     </div>
   )
 }

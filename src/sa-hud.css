@@ -1125,7 +1125,7 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 .sa-surface-dark .sa-page-head p { color: rgba(255,255,255,0.62); }
 
 .eco2-stage {
-  position: relative;
+  position: relative; overflow: hidden;
   height: calc(100vh - 232px);
   min-height: 540px;
 }
@@ -1158,15 +1158,14 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 }
 .eco2-hub:hover { border-color: var(--sa-accent); }
 .eco2-hub-inner { position: absolute; inset: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.10); pointer-events: none; }
-.eco2-hub .eb { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sa-accent); }
 .eco2-hub .nm { font-family: var(--font-serif); font-size: 21px; letter-spacing: -0.01em; line-height: 1.1; color: #fff; }
-.eco2-hub .tg { font-size: 11.5px; line-height: 1.5; color: rgba(255,255,255,0.55); max-width: 150px; }
+.eco2-hub .tg { font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.55); max-width: 150px; }
 
 /* SPOKE CARDS */
 .eco2-card {
   position: absolute; left: 0; top: 0;
-  display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 6px;
-  padding: 16px 18px; border-radius: 10px; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; gap: 6px;
+  min-height: 128px; padding: 16px 18px; border-radius: 10px; cursor: pointer;
   background: color-mix(in srgb, #14304A 88%, #000);
   border: 1px solid rgba(255,255,255,0.10);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 26px -12px rgba(0,0,0,0.6);
@@ -1174,16 +1173,15 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 }
 .eco2-card:hover { border-color: rgba(255,255,255,0.22); }
 .eco2-card.lit { border-color: var(--node-hue); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 50px -12px var(--node-hue); }
-.eco2-card .eb { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--node-hue); }
 .eco2-card .nm { font-family: var(--font-serif); font-size: 20px; line-height: 1.1; color: #fff; }
-.eco2-card .ds { font-size: 11.5px; line-height: 1.45; color: rgba(255,255,255,0.55); }
+.eco2-card .ds { font-size: 12px; line-height: 1.45; color: rgba(255,255,255,0.55); }
 .eco2-card .ct { font-family: var(--font-sans); font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
 
 /* PLATFORM CHIPS */
 .eco2-chip {
   position: absolute; left: 0; top: 0;
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-  gap: 3px; padding: 10px 14px; border-radius: 9px; cursor: pointer;
+  gap: 3px; padding: 7px 14px; border-radius: 9px; cursor: pointer;
   background: color-mix(in srgb, #14304A 82%, #000);
   border: 1px solid rgba(255,255,255,0.10);
   transition: border-color .25s, box-shadow .25s, opacity .25s;
@@ -1192,7 +1190,7 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 .eco2-chip.on { border-color: var(--sa-accent); box-shadow: 0 0 34px -10px var(--sa-accent); }
 .eco2-chip .nm { font-family: var(--font-sans); font-size: 13px; font-weight: 600; line-height: 1.15; color: #fff; display: flex; align-items: center; gap: 6px; }
 .eco2-chip .nm .dia { color: var(--sa-accent); font-size: 10px; }
-.eco2-chip .st { font-family: var(--font-sans); font-size: 12px; line-height: 1.25; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 6px; }
+.eco2-chip .st { font-family: var(--font-sans); font-size: 12px; line-height: 1.2; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 6px; }
 .eco2-chip .st i { flex: none; }
 .eco2-chip .st i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 
@@ -1202,6 +1200,7 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 /* foot line */
 .eco2-foot {
   position: absolute; left: 4px; bottom: 0;
+  display: flex; flex-wrap: wrap; align-items: center;
   font-family: var(--font-sans); font-size: 12px; color: rgba(255,255,255,0.5);
 }
 
@@ -1228,7 +1227,7 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 @media (max-width: 1040px) {
   .eco2-stage { display: none; }
   .eco2-list { display: block; }
-  .eco2-viewer { position: static; width: auto; margin-top: 16px; max-height: none; }
+  .eco2-viewer { position: relative; top: auto; right: auto; bottom: auto; width: auto; margin-top: 16px; max-height: none; }
   .eco2-list-node { border-top: 1px solid rgba(255,255,255,0.12); padding: 16px 0; }
   .eco2-list-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
   .eco2-list-title { font-family: var(--font-serif); font-size: 20px; color: #fff; }
@@ -1246,11 +1245,19 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 .sa-surface-dark .sa-page-head p { margin-bottom: 0; }
 .eco2-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
 /* the page wrapper App.jsx puts around every page passes the shell's height down on the Ecosystem page (12/3) */
+.eco2-body { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .sa-page-fill { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .sa-page-fill[hidden] { display: none; }
 /* house labels in the viewer (David 11/9): body face, 12px or larger, normal tracking, as written */
 .eco2-wrap .dpanel .ph { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: normal; text-transform: none; color: rgba(255,255,255,0.72); }
-.eco2-wrap .dpanel .kv .v { font-size: 12px; }
+.eco2-wrap .dpanel .kv .v { font-family: var(--font-sans); font-size: 12px; }
+/* CIP view viewer (12/3): access points as links with their labels under them; the sheet's text at 13px */
+.eco2-cip-link { display: block; padding: 6px 0; text-decoration: none; }
+.eco2-cip-link .u { display: block; font-size: 13px; font-weight: 600; color: var(--sa-accent); overflow-wrap: anywhere; }
+.eco2-cip-link .k { display: block; font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 1px; }
+.eco2-cip-link:hover .u { text-decoration: underline; }
+.eco2-cip-text { font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.8); padding: 4px 0; overflow-wrap: anywhere; }
+.eco2-cip-text b { color: #fff; font-weight: 600; }
 .eco2-vmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-family: var(--font-sans); font-size: 12px; font-weight: 600; }
 .eco2-wrap .eco2-stage { flex: 1; min-height: 0; height: auto; }
 @media (max-width: 1040px) {
@@ -1326,7 +1333,9 @@ table.fin-grid { width: 100%; border-collapse: collapse; font-family: var(--font
 
 /* nodes materialize softly (plays on mount; subtree expansion rides it) */
 @keyframes eco2fadein { from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-.eco2-card, .eco2-chip { animation: eco2fadein 0.45s ease both; }
+.eco2-card, .eco2-chip { animation: eco2fadein 0.45s ease backwards; }
+/* the narrow list's chips sit in the flow, not centred on a point: the fade's translate would push them half off (12/3) */
+.eco2-list .eco2-chip { animation: none; }
 
 /* Dark surface variant: full-bleed navy but the page scrolls (Session Boards) */
 .sa-dark-scroll .sa-content { overflow-y: auto; display: block; }
