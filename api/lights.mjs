@@ -6,6 +6,8 @@
 //                     or a live sum when SLACK_USER_TOKEN exists (the Slack pipe, R11)
 //   bill_pay.days     days since the last Bill Pay timer stopped (null = none on record)
 //   planning.done     a Daily Planning timer ran today
+//   texts.unread      unread texts in his main Messages list, as the HUD Texts helper on his Mac
+//                     last wrote them (project-files/texts/status.json, every 60 seconds)
 import { graphToken, MAILBOX } from './_sync-core.mjs'
 import { sb, chiToday } from './_ledger.mjs'
 
@@ -63,6 +65,13 @@ async function billPay() {
   return { weekday, week_start, closed_this_week: closedThisWeek, declined_this_week: declinedThisWeek, days, last_closed: lastClose?.day || null }
 }
 
+async function texts() {
+  const r = await fetch(`${URL_BASE}/storage/v1/object/project-files/texts/status.json?cb=${Date.now()}`, { headers: { apikey: process.env.SUPABASE_SERVICE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_KEY}`, 'Cache-Control': 'no-cache' }, cache: 'no-store' })
+  if (!r.ok) return { unread: null, source: 'none' }
+  const d = await r.json()
+  return { unread: typeof d.unread === 'number' ? d.unread : null, as_of: d.unread_at || null, ran_at: d.ran_at || null, waiting: d.waiting ?? null, errors: d.errors || [], fda: d.fda ?? null, ax: d.ax ?? null }
+}
+
 async function planning() {
   const day = chiToday()
   // Planning is the Morning Protocol since 10/6; the old Daily Planning timer still counts.
@@ -74,7 +83,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET' })
   if (!(await authorized(req))) return res.status(401).json({ error: 'unauthorized' })
   const settle = async (p) => { try { return await p } catch (e) { return { error: String(e.message || e).slice(0, 120) } } }
-  const [email, slack, bill_pay, plan] = await Promise.all([settle(emailUnread()), settle(slackUnread()), settle(billPay()), settle(planning())])
+  const [email, slack, bill_pay, plan, text] = await Promise.all([settle(emailUnread()), settle(slackUnread()), settle(billPay()), settle(planning()), settle(texts())])
   res.setHeader('Cache-Control', 'no-store')
-  return res.status(200).json({ at: new Date().toISOString(), email, slack, bill_pay, planning: plan })
+  return res.status(200).json({ at: new Date().toISOString(), email, slack, bill_pay, planning: plan, texts: text })
 }

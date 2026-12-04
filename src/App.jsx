@@ -9,6 +9,7 @@ import ProtocolHud from './components/river/ProtocolHud'
 import LoginPage from './components/LoginPage'
 import ProjectsPage from './components/ProjectsPage'
 import StepReview from './components/river/StepReview'
+import TextReview from './components/river/TextReview'
 import ClientsPage from './components/ClientsPage'
 import ItemDetail from './components/river/ItemDetail'
 import { itemFromObjective } from './lib/loadout'
@@ -287,7 +288,7 @@ export default function App() {
           {active === 'reading'          && <ReadingPage />}
           {active === 'ai-tools'         && <AiToolsPage />}
           {active === 'lumen-protocols'  && <LumenProtocolsPage />}
-          {active === 'main-missions'    && (params[0] === 'steps' ? <StepReview onNavigate={setRoute} /> : <ProjectsPage deepLink={params} onNavigate={setRoute} />)}
+          {active === 'main-missions'    && (params[0] === 'steps' ? <StepReview onNavigate={setRoute} /> : params[0] === 'texts' ? <TextReview /> : <ProjectsPage deepLink={params} onNavigate={setRoute} />)}
           {active === 'clients'          && <ClientsPage deepLink={params} onNavigate={setRoute} />}
           {active === 'side-missions'    && <SideMissionsPage onNavigate={setRoute} />}
           {active === 'maintenance'      && <MaintenancePage deepLink={params} />}

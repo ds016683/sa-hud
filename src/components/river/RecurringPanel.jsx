@@ -31,7 +31,7 @@ export const RECURRING = [
   { slug: 'email-refresh',  label: 'E-mail Refresh',  light: 'email', group: 'tend', icon: Mail },
   { slug: 'slack-review',   label: 'Slack Review',    light: 'slack', group: 'tend', clean: true, icon: Hash },
   { slug: 'bill-pay',       label: 'Bill Pay',        light: 'bill',  group: 'tend', icon: Receipt },
-  { slug: 'text-review',    label: 'Text Review',     light: null,    group: 'tend', icon: MessageSquare },   // no indicator yet (David, 10/14)
+  { slug: 'text-review',    label: 'Text Review',     light: 'texts', group: 'tend', icon: MessageSquare },   // unread texts from his Mac (David, 12/4)
   { slug: 'desktop',        label: 'Desktop',         light: null,    group: 'tend', icon: Monitor },         // no indicator yet (David, 10/14)
   { slug: 'calendar-sweep', label: 'Calendar Sweep',  group: 'timer', icon: CalendarCheck },
   { slug: 'thinking',       label: 'Thinking',        group: 'timer', icon: Brain },
@@ -55,6 +55,17 @@ const RULES = {
     const asOf = L.slack.as_of ? ` · as of ${fmtTime(L.slack.as_of)}` : ''
     const level = n >= 20 ? 'red' : n >= 5 ? 'gold' : 'green'
     return { level, blink: n >= 35, reading: n, unit: 'unread', text: (n >= 35 ? 'something is being overlooked' : WORD[level]) + asOf }
+  },
+  // Text Review (David 12/4): green at 5 or fewer unread, yellow 6 to 10, pulsing red at 11 or more.
+  // The count comes from the HUD Texts helper on his Mac; a reading older than ten minutes is no reading.
+  texts: (L) => {
+    const t = L?.texts
+    if (!t || t.fda === false) return { level: 'gray', reading: '—', unit: 'unread', text: t?.fda === false ? 'HUD Texts needs Full Disk Access on the Mac' : 'no reading from the Mac yet' }
+    if (t.ran_at && Date.now() - new Date(t.ran_at).getTime() > 10 * 60e3) return { level: 'gray', reading: t.unread ?? '—', unit: 'unread', text: `the Mac has not reported since ${fmtTime(t.ran_at)}` }
+    const n = t.unread
+    if (n == null) return { level: 'gray', reading: '—', unit: 'unread', text: 'no count yet' }
+    const level = n >= 11 ? 'red' : n >= 6 ? 'gold' : 'green'
+    return { level, blink: n >= 11, reading: n, unit: 'unread', text: WORD[level] }
   },
   bill: (L) => {
     const b = L?.bill_pay
