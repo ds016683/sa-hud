@@ -3,7 +3,10 @@
 // that goes to the right of these others. It should have the same list with a green check or red x.
 // if a green check, that should tell the system to flag the number as okay for the moment and it
 // should restore the text from the deleted texts."
-// The HUD Texts helper on his Mac does the pulling and the restoring; this page only rules.
+// The quiet route (David 12/4/2026): nothing touches Messages or his screen. His iPhone's unknown-sender
+// filter moves those texts out of his main list; the HUD Texts helper on his Mac copies them here whole.
+// A green check marks the number okay (its later texts are not pulled); a red X keeps it out.
+// To answer one, he texts back from his phone.
 import { useCallback, useEffect, useState } from 'react'
 import { Check, X as XIcon } from 'lucide-react'
 import { loadTexts, ruleText } from '../../lib/texts'
@@ -21,14 +24,10 @@ const who = (it) => {
   return ten.length === 10 ? `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}` : it.handle
 }
 
-const where = (it, ruling) => {
-  if (it.note) return { text: it.note, color: RED }
-  if (it.restored_at) return { text: `Restored To Messages ${stamp(it.restored_at)}`, color: SUCCESS }
-  if (ruling === 'okay' && it.deleted_at) return { text: 'Restoring On The Next Quiet Minute', color: INK2 }
-  if (it.deleted_at) return { text: `Deleted From Messages ${stamp(it.deleted_at)}`, color: INK2 }
-  if (it.action === 'keep') return { text: 'Left In Messages: A Saved Contact', color: INK2 }
-  if (ruling === 'okay') return { text: 'Left In Messages', color: INK2 }
-  return { text: 'Waiting To Be Pulled On The Next Quiet Minute', color: INK2 }
+const where = (r) => {
+  if (r?.verdict === 'okay') return { text: `Number Marked Okay ${stamp(r.at)}`, color: SUCCESS }
+  if (r?.verdict === 'out') return { text: `Kept Out ${stamp(r.at)}`, color: INK2 }
+  return null
 }
 
 const iconBtn = (color, off) => ({
@@ -60,7 +59,7 @@ export default function TextReview({ api = LEDGER }) {
   for (const it of data.items) counts[verdictOf(it)] += 1
   const shown = data.items.filter(it => verdictOf(it) === view).sort((a, b) => String(b.at).localeCompare(String(a.at)))
   const st = data.status
-  const blocked = st && (st.fda === false ? 'HUD Texts needs Full Disk Access on the Mac.' : st.ax === false ? 'HUD Texts needs Accessibility on the Mac before it can pull or restore a text.' : null)
+  const blocked = st?.fda === false ? 'HUD Texts needs Full Disk Access on the Mac.' : null
 
   return (
     <div style={S.page}>
@@ -84,7 +83,7 @@ export default function TextReview({ api = LEDGER }) {
       <div style={{ marginTop: 12, borderLeft: `1.5px solid ${PANEL_BORDER}`, marginLeft: 4 }}>
         {shown.map(it => {
           const v = data.rulings[it.id]?.verdict
-          const w = where(it, v)
+          const w = where(data.rulings[it.id])
           return (
             <div key={it.id} style={{ position: 'relative', padding: '10px 0 14px 20px' }}>
               <span style={{ position: 'absolute', left: -4.5, top: 17, width: 7, height: 7, borderRadius: 99, background: v === 'okay' ? SUCCESS : 'var(--hud-surface)', border: `1.5px solid ${v === 'okay' ? SUCCESS : v === 'out' ? RED : 'rgba(234,241,248,0.55)'}` }} />
@@ -93,12 +92,12 @@ export default function TextReview({ api = LEDGER }) {
                   <div style={{ fontSize: 12.5, color: MUTED }}>{stamp(it.at)} <span style={{ color: LABEL, marginLeft: 6 }}>{it.reason}{it.kind ? ` · ${it.kind}` : ''}</span></div>
                   <div style={{ fontSize: 15, fontWeight: 600, color: INK, marginTop: 3 }}>{who(it)}</div>
                   <div style={{ fontSize: 15, lineHeight: 1.5, color: INK, marginTop: 3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{it.text}</div>
-                  <div style={{ fontSize: 12.5, lineHeight: 1.45, color: w.color, marginTop: 5 }}>{w.text}</div>
+                  {w && <div style={{ fontSize: 12.5, lineHeight: 1.45, color: w.color, marginTop: 5 }}>{w.text}</div>}
                 </div>
                 {v !== 'okay' && (
                   <div style={{ display: 'flex', gap: 10 }}>
-                    <button onClick={() => rule(it, 'okay')} disabled={busy === it.id} aria-label="Okay: trust this number for now and restore the text" title="Okay: trust this number for now and restore the text" style={iconBtn(SUCCESS, busy === it.id)}><Check size={18} strokeWidth={2.5} /></button>
-                    {v !== 'out' && <button onClick={() => rule(it, 'out')} disabled={busy === it.id} aria-label="Keep it out of Messages" title="Keep it out of Messages" style={iconBtn(RED, busy === it.id)}><XIcon size={18} strokeWidth={2.5} /></button>}
+                    <button onClick={() => rule(it, 'okay')} disabled={busy === it.id} aria-label="Okay: mark this number okay" title="Okay: mark this number okay" style={iconBtn(SUCCESS, busy === it.id)}><Check size={18} strokeWidth={2.5} /></button>
+                    {v !== 'out' && <button onClick={() => rule(it, 'out')} disabled={busy === it.id} aria-label="Keep it out" title="Keep it out" style={iconBtn(RED, busy === it.id)}><XIcon size={18} strokeWidth={2.5} /></button>}
                   </div>
                 )}
               </div>

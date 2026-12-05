@@ -1,8 +1,8 @@
 // Pulled Texts (David 12/4/2026): the texts the HUD Texts helper on his Mac pulled out of Messages
 // (a number he does not know, or a solicitation), waiting on his green check or red X.
 // The Mac writes review.json and status.json; this file is the only writer of rulings.json.
-// A green check ('okay') trusts the number for now and the Mac restores the conversation;
-// a red X ('out') keeps it out. See ~/.claude/hud-board/texts/texts_watch.py on the Mac.
+// A green check ('okay') marks the number okay, so its later texts are not pulled; a red X ('out')
+// keeps it out. Nothing touches Messages (the quiet route, 12/4). See ~/.claude/hud-board/texts/texts_watch.py.
 import { supabase } from './supabase'
 
 const BUCKET = 'project-files'
