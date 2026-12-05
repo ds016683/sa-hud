@@ -8,7 +8,7 @@ import { sayLogged } from './LoggedPop'
 import { useEffect, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { GlyphLoadout, GlyphHolster, GlyphStash, ExtractMarker } from './glyphs'
-import { Play, Pause, PackageCheck, Archive, X as XIcon, Zap, Phone, Swords, MessageSquareX } from 'lucide-react'
+import { Play, Pause, PackageCheck, Archive, X as XIcon, Zap, Phone, Swords, MessageSquareX, Receipt } from 'lucide-react'
 import BadgeMedallion from '../BadgeArt'
 import RecallModal, { BrainButton } from './Recall'
 import YayPage from './YayPage'
@@ -28,6 +28,7 @@ import { loadCommitments } from '../../lib/commitments'
 import { Inbox } from 'lucide-react'
 import ActivityLogModal from './ActivityLog'
 import { textsWaiting } from '../../lib/texts'
+import { loadReceipts } from '../../lib/receipts'
 import LiveFilesModal, { ClipButton } from './LiveFiles'
 import { liveCounts } from '../../lib/livefiles'
 import ItemDetail from './ItemDetail'
@@ -464,6 +465,10 @@ export default function LoadoutPanel({ onChange, refreshKey = 0, bare = false, f
   // Pulled Texts waiting (David 12/4): the count on their own door, right of Reconcile.
   const [textsOpen, setTextsOpen] = useState(null)
   useEffect(() => { let on = true; textsWaiting().then(n => { if (on) setTextsOpen(n) }).catch(() => {}); return () => { on = false } }, [refreshKey])
+  // Financial Items To Reconcile (David 12/4): receipts the Ledger caught, right of Pulled Texts.
+  const [receipts, setReceipts] = useState(null)
+  useEffect(() => { let on = true; loadReceipts().then(x => { if (on) setReceipts(x.length) }).catch(() => {}); return () => { on = false } }, [refreshKey])
+  const toFinance = () => { try { window.history.pushState({ page: 'main-missions' }, '', '#/main-missions/finance') } catch { /* no-op */ } window.dispatchEvent(new PopStateEvent('popstate')) }
   const toTexts = () => { try { window.history.pushState({ page: 'main-missions' }, '', '#/main-missions/texts') } catch { /* no-op */ } window.dispatchEvent(new PopStateEvent('popstate')) }
   const toCatches = () => { try { window.history.pushState({ page: 'dashboard' }, '', '#/dashboard') } catch { /* no-op */ } window.dispatchEvent(new PopStateEvent('popstate')) }
   const [routineOn, setRoutineOn] = useState(false)
@@ -581,6 +586,7 @@ export default function LoadoutPanel({ onChange, refreshKey = 0, bare = false, f
             <button className={`ld-btn${stepsWaiting >= CLEAR_AT ? ' over' : ''}`} style={stepsWaiting >= CLEAR_AT ? { animationDuration: `${Math.max(0.6, 2.4 - 0.6 * Math.floor((stepsWaiting - CLEAR_AT) / 10))}s` } : undefined} onClick={toSteps} title={stepsWaiting >= CLEAR_AT ? `${stepsWaiting} proposed steps are waiting on your Accept or Reject` : "What Lumen proposes to write on each mission's trail, waiting for Accept or Reject"}><Footprints size={15} /> Proposed Steps{stepsWaiting !== null && <span className={`n${stepsWaiting >= CLEAR_AT ? ' over' : ''}`}>{stepsWaiting}</span>}</button>
             <button className="ld-btn" onClick={toCatches} title="Items routed to the list, waiting to be reconciled"><Inbox size={15} /> Reconcile{catchesWaiting !== null && <span className="n">{catchesWaiting}</span>}</button>
             <button className="ld-btn" onClick={toTexts} title="Texts pulled from Messages, waiting on a green check or a red X"><MessageSquareX size={15} /> Pulled Texts{textsOpen !== null && <span className="n">{textsOpen}</span>}</button>
+            <button className="ld-btn" onClick={toFinance} title="Receipts the Ledger caught, waiting to be reconciled"><Receipt size={15} /> Financial Items{receipts !== null && <span className="n">{receipts}</span>}</button>
             {msg && msg.startsWith('Could not') && <span style={{ fontSize: 12.5, color: RED }}>{msg}</span>}
           </div>
         </>
