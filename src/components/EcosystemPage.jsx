@@ -37,7 +37,9 @@ const CHIP_VSTEP = CHIP_H + 18
 const NATURAL_W = 2 * (RX_SPOKE + CARD_HW + CHIP_GAP + CHIP_W) + 170
 const NATURAL_H = 2 * (RY_SPOKE + 150) + 150
 
-const DAVID_ANGLE = { client: 90, sandbox: 270, firm: 0, personal: 180 }
+// The Lab (12/11) sits lower left, under Sandbox; Personal then hangs both its platforms to its right.
+const DAVID_ANGLE = { client: 90, sandbox: 270, firm: 0, personal: 180, lab: 225 }
+const RIGHT_ONLY = new Set(['personal'])
 
 function edgeInset(dx, dy, hw, hh) {
   const ex = Math.abs(dx) < 1e-6 ? Infinity : hw / Math.abs(dx)
@@ -53,7 +55,7 @@ function curvePath(x1, y1, x2, y2) {
 
 const SVG_O = 1000
 
-function geoFor(groups, angleOf, itemsFor) {
+function geoFor(groups, angleOf, itemsFor, rightOnly = new Set()) {
   return groups.map((g) => {
     const rad = ((angleOf[g.id] - 90) * Math.PI) / 180
     const dx = Math.round(Math.cos(rad))
@@ -65,7 +67,7 @@ function geoFor(groups, angleOf, itemsFor) {
     const n = items.length
     let chips
     if (vertical) {
-      const half = Math.ceil(n / 2)
+      const half = rightOnly.has(g.id) ? 0 : Math.ceil(n / 2)
       chips = items.map((r, i) => {
         const side = i < half ? -1 : 1
         const m = side === -1 ? half : n - half
@@ -337,7 +339,8 @@ function GhostViewer({ p, onClose, unregistered = true }) {
   const [logOpen, setLogOpen] = useState(false)
   const st = GHOST_STATE[p.id]
   const g = GROUPS.find((x) => x.id === p.group)
-  const commitsUrl = p.github ? `https://github.com/${p.github.repo}/commits/${p.github.branch}` : null
+  const inGit = !!p.github && !/^none/i.test(p.github.repo)
+  const commitsUrl = inGit ? `https://github.com/${p.github.repo}/commits/${p.github.branch}` : null
   return (
     <ViewerShell
       eyebrow={unregistered ? `Unregistered · Observed (${tc(g?.label || '')})` : `${tc(g?.label || '')} · ${tc(LIFECYCLE_LABEL[st.lifecycle])}`}
@@ -351,7 +354,7 @@ function GhostViewer({ p, onClose, unregistered = true }) {
       <AttentionPanel items={unregistered ? ['Not in the th-tools registry. Register it (build_class covers personal tools) to bring it under surveillance', ...st.openItems] : st.openItems} />
       <div className="dpanel">
         <div className="ph"><GitBranch size={13} /> GitHub (Observed)</div>
-        <KV k="Repo" link={`https://github.com/${p.github.repo}`}>{p.github.repo}</KV>
+        <KV k="Repo" link={inGit ? `https://github.com/${p.github.repo}` : undefined}>{p.github.repo}</KV>
         <KV k="Branch">{p.github.branch}</KV>
         <KV k="Visibility">{p.github.visibility}</KV>
       </div>
@@ -534,7 +537,7 @@ const SUB_COUNT = Object.fromEntries(SUBGROUPS.map((sg) => [sg.id, PLATFORMS.fil
 const DAVID_GEO = geoFor(GROUPS, DAVID_ANGLE, (g) =>
   g.id === 'sandbox'
     ? SUBGROUPS.map((sg) => ({ id: `sub:${sg.id}`, folder: true, label: sg.label, color: sg.color, count: SUB_COUNT[sg.id] }))
-    : PLATFORMS.filter((p) => p.group === g.id))
+    : PLATFORMS.filter((p) => p.group === g.id), RIGHT_ONLY)
 
 // David focused level: the SAME scene with Sandbox's subtree expanded in
 // place. Children hang off the Sandbox card (outward, away from the hub);
@@ -579,7 +582,7 @@ const SUB_ENTRIES = SUBGROUPS.map((sg) => {
 })
 // Expanded scene = root scene with Sandbox's folder chips removed + subtree.
 const DAVID_GEO_EXPANDED = [
-  ...DAVID_GEO.map((e) => (e.g.id === 'sandbox' ? { ...e, chips: [] } : e)),
+  ...DAVID_GEO.filter((e) => e.g.id !== 'lab').map((e) => (e.g.id === 'sandbox' ? { ...e, chips: [] } : e)),
   ...SUB_ENTRIES,
 ]
 // Camera frame: sandbox card + whole subtree, biased toward the sandbox card.

@@ -20,6 +20,8 @@ export const GROUPS = [
   { id: 'sandbox', label: 'Sandbox', desc: 'Working demos built to win the next engagement.', color: '#9B7FE0' },
   { id: 'firm', label: 'Firm', desc: 'Internal operations, capital, and templates.', color: '#5FB8BF' },
   { id: 'personal', label: 'Personal', desc: 'The operator\'s own systems.', color: '#F8C761' },
+  // The Lab (David 12/11): its own container at lab.thirdhorizon.com, one address per lab.
+  { id: 'lab', label: 'Lab', desc: 'Experiments, each at its own address on lab.thirdhorizon.com.', color: '#54C9A0' },
 ]
 
 // Sub-branches: Sandbox is a parent node with three child branches.
@@ -311,6 +313,16 @@ export const PLATFORMS = [
     users: ["David + Sabina"],
     changelog: [{ date: "2026-04-11", entry: "feat: Gate 1 \u2014 Supabase auth, persistence, dynamic clarity meter" }, { date: "2026-04-10", entry: "chore: trigger redeploy for env var update" }, { date: "2026-04-10", entry: "feat(security): move Anthropic API to serverless proxy, harden JSON parsing" }],
   },
+  {
+    id: "lab-insurance", group: "lab", label: "Insurance", name: "Insurance Lab",
+    production: { url: "https://lab.thirdhorizon.com/insurance", note: "Access code · Referral Pathways, the Value Score and the episode quality methodology" },
+    github: { repo: "None, local only", branch: "None", visibility: "Not in GitHub" },
+    supabase: { project: "None, static data" },
+    vercel: { project: "th-lab", scope: 'Third Horizon', deploy: "CLI only, vercel deploy --prod" },
+    collaborators: [],
+    users: ["Shared access code"],
+    changelog: [{ date: "2026-12-11", entry: "Stood up from the referral pathways build: Provider Analysis and the quality methodology" }],
+  },
 ]
 
 // ---- Status semantics ------------------------------------------------------
@@ -354,6 +366,7 @@ export const PLATFORM_STATE = {
   "monday-template": { lifecycle: "dev", health: 'ok' },
   "sa-hud": { lifecycle: "live", health: 'ok' },
   "diablo": { lifecycle: "dev", health: 'ok' },
+  "lab-insurance": { lifecycle: "dev", health: 'ok' },
 }
 
 // ---- Derived state ---------------------------------------------------------
