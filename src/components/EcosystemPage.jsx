@@ -9,6 +9,7 @@ import {
   LANE_LABEL, BUILD_CLASS_LABEL, CONTRACT_STATUS_LABEL,
 } from '../constants/thToolsRegistry'
 import { CIP_GROUPS, CIP_PLATFORMS } from '../constants/cipPlatforms'
+import LakeView from './LakeView'
 
 const GHOST_STATE = Object.fromEntries(PLATFORMS.map((p) => [p.id, effectiveState(p)]))
 
@@ -468,6 +469,7 @@ const VIEWS = [
   { id: 'th', label: 'Third Horizon' },
   { id: 'david', label: 'David' },
   { id: 'cip', label: 'CIP' },
+  { id: 'lake', label: 'Data Lake' },
 ]
 
 const TH_HUB = {
@@ -635,6 +637,7 @@ export default function EcosystemPage() {
 
   const isTH = view === 'th'
   const isCIP = view === 'cip'
+  const isLake = view === 'lake'
   const regRow = isTH && selKind === 'registered' ? TH_ROWS.find((r) => r.id === sel) : null
   const davidRow = view === 'david' && selKind === 'david' ? PLATFORMS.find((p) => p.id === sel) : null
   const cipRow = isCIP && selKind === 'cip' ? CIP_PLATFORMS.find((p) => p.id === sel) : null
@@ -669,8 +672,8 @@ export default function EcosystemPage() {
     <div className="eco2-wrap">
       <PageHead
         title="Ecosystem,"
-        em={isTH ? 'the firm platform map' : isCIP ? 'the CIP platforms' : "David's architecture"}
-        desc={isCIP
+        em={isLake ? 'the data lake' : isTH ? 'the firm platform map' : isCIP ? 'the CIP platforms' : "David's architecture"}
+        desc={isLake ? null : isCIP
           ? `The platforms at hand for fundraising: ${CIP_PLATFORMS.length} platforms across ${CIP_GROUPS.length} categories.`
           : isTH
           ? `One-for-one mirror of the th-tools platform registry (live pull ${SNAPSHOT_AS_OF}). ${TH_ROWS.length} platforms · ${TH_GEO.length} categories · category and state derived, never stored · ${triageCount} open triage items.`
@@ -686,6 +689,7 @@ export default function EcosystemPage() {
         }
       />
       <div className="eco2-body">
+      {isLake ? <LakeView /> : (<>
       <Stage
         key={view}
         geo={isTH ? TH_GEO : isCIP ? CIP_GEO : davidFocus ? DAVID_GEO_EXPANDED : DAVID_GEO}
@@ -749,6 +753,7 @@ export default function EcosystemPage() {
       {regRow && <RegistryViewer r={regRow} onClose={() => { setSel(null); setSelKind(null) }} />}
       {davidRow && <GhostViewer p={davidRow} unregistered={false} onClose={() => { setSel(null); setSelKind(null) }} />}
       {cipRow && <CipViewer p={cipRow} code={cipCodes[cipRow.id]} onClose={() => { setSel(null); setSelKind(null) }} />}
+      </>)}
       </div>
     </div>
   )

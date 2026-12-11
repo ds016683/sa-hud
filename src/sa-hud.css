@@ -1605,3 +1605,45 @@ button.gp-ic:hover { background: color-mix(in srgb, var(--c, #8ACAFF) 16%, trans
 .gt-ic.need { color: var(--hud-neg); border-color: var(--hud-neg); animation: gtneed 1.6s ease-in-out infinite; }
 @keyframes gtneed { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hud-neg) 60%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
 @media (prefers-reduced-motion: reduce) { .gt-ic.need { animation: none; } }
+
+/* The Data Lake view on the Ecosystem page (12/11): a neighborhood of houses (schemas) with lit windows (tables) */
+.lake { display: flex; flex-direction: column; flex: 1; min-height: 0; color: var(--hud-ink); font-family: var(--font-sans); }
+.lake-bar { display: flex; align-items: center; gap: 22px; padding: 6px 2px 16px; font-size: 14px; color: var(--hud-ink-2); border-bottom: 1px solid var(--hud-border); }
+.lake-bar .nm { font-family: var(--font-serif); font-size: 20px; color: var(--hud-ink); }
+.lake-bar .sp { flex: 1; }
+.lake-bar .err { color: var(--hud-neg); }
+.lake-bar .leg { display: inline-flex; align-items: center; gap: 7px; }
+.lake-bar .leg i, .lake-rooms i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; flex: 0 0 auto; }
+.lake-refresh { background: none; border: 0; color: var(--hud-ink-2); cursor: pointer; padding: 4px; display: inline-flex; }
+.lake-refresh:hover { color: var(--hud-accent); }
+.lake-refresh.spin svg { animation: lake-spin .9s linear infinite; }
+@keyframes lake-spin { to { transform: rotate(360deg); } }
+.lake-stage { display: flex; flex: 1; min-height: 0; }
+.lake-street { flex: 1; min-width: 0; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 34px 28px; padding: 34px 6px; }
+.lake-house { width: 200px; cursor: pointer; text-align: center; outline: none; transition: transform .16s; }
+.lake-house:hover, .lake-house:focus-visible { transform: translateY(-3px); }
+.lake-house.lot { cursor: default; transform: none; }
+.lake-win { cursor: pointer; transition: opacity .12s; }
+.lake-win:hover { opacity: 1; }
+.lake-name { font-family: var(--font-serif); font-size: 19px; margin-top: 6px; overflow-wrap: anywhere; }
+.lake-house.on .lake-name { color: var(--hud-accent); }
+.lake-keys { display: flex; justify-content: center; gap: 7px; margin-top: 5px; font-size: 13px; color: var(--hud-ink-2); text-align: left; }
+.lake-keys svg { flex: 0 0 auto; margin-top: 2px; }
+.lake-panel { position: relative; width: 400px; flex: 0 0 400px; overflow: auto; padding: 30px 6px 30px 28px; border-left: 1px solid var(--hud-border); }
+.lake-panel h2 { font-family: var(--font-serif); font-size: 26px; font-weight: 500; margin: 0 34px 14px 0; overflow-wrap: anywhere; }
+.lake-x { position: absolute; top: 28px; right: 4px; background: none; border: 0; color: var(--hud-ink-2); cursor: pointer; }
+.lake-back { background: none; border: 0; padding: 0; margin: -6px 0 12px; color: var(--hud-accent); font: 600 14px var(--font-sans); cursor: pointer; }
+.lake-about { font-size: 14px; line-height: 1.5; color: var(--hud-ink-2); margin: 10px 0; }
+.lake-row { display: flex; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--hud-border); font-size: 14px; }
+.lake-row .k { flex: 0 0 76px; color: #7FA8D4; }
+.lake-row .v { min-width: 0; overflow-wrap: anywhere; }
+.lake-row a { color: var(--hud-accent); text-decoration: none; display: inline-flex; gap: 5px; align-items: center; }
+.lake-row code { font-family: var(--font-mono); font-size: 13px; }
+.lake-rooms { margin-top: 14px; display: flex; flex-direction: column; }
+.lake-rooms button { display: flex; align-items: center; gap: 11px; background: none; border: 0; border-bottom: 1px solid var(--hud-border); padding: 11px 0; color: var(--hud-ink); font: 15px var(--font-sans); cursor: pointer; text-align: left; }
+.lake-rooms button:hover .n { color: var(--hud-accent); }
+.lake-rooms .n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lake-rooms .m { color: var(--hud-ink-2); font-size: 13px; }
+.lake-cols { margin-top: 16px; }
+.lake-cols div { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; font-family: var(--font-mono); font-size: 13px; }
+.lake-cols em { font-style: normal; color: var(--hud-ink-3); text-align: right; }
