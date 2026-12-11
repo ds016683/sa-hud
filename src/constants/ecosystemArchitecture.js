@@ -314,8 +314,8 @@ export const PLATFORMS = [
     changelog: [{ date: "2026-04-11", entry: "feat: Gate 1 \u2014 Supabase auth, persistence, dynamic clarity meter" }, { date: "2026-04-10", entry: "chore: trigger redeploy for env var update" }, { date: "2026-04-10", entry: "feat(security): move Anthropic API to serverless proxy, harden JSON parsing" }],
   },
   {
-    id: "lab-insurance", group: "lab", label: "Insurance", name: "Insurance Lab",
-    production: { url: "https://lab.thirdhorizon.com/insurance", note: "Access code · Referral Pathways, the Value Score and the episode quality methodology" },
+    id: "lab-david", group: "lab", label: "David", name: "David's Lab",
+    production: { url: "https://lab.thirdhorizon.com/david", note: "Access code · Referral Pathways, the Value Score and the episode quality methodology" },
     github: { repo: "None, local only", branch: "None", visibility: "Not in GitHub" },
     supabase: { project: "None, static data" },
     vercel: { project: "th-lab", scope: 'Third Horizon', deploy: "CLI only, vercel deploy --prod" },
@@ -366,7 +366,7 @@ export const PLATFORM_STATE = {
   "monday-template": { lifecycle: "dev", health: 'ok' },
   "sa-hud": { lifecycle: "live", health: 'ok' },
   "diablo": { lifecycle: "dev", health: 'ok' },
-  "lab-insurance": { lifecycle: "dev", health: 'ok' },
+  "lab-david": { lifecycle: "dev", health: 'ok' },
 }
 
 // ---- Derived state ---------------------------------------------------------
